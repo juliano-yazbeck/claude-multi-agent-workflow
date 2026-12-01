@@ -3,6 +3,10 @@ const store = require('../db/store');
 
 const router = express.Router();
 
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim() !== '';
+}
+
 // GET /users — list all users.
 router.get('/', (req, res) => {
   res.json(store.listUsers());
@@ -20,10 +24,10 @@ router.get('/:id', (req, res) => {
 // POST /users — create a user. Requires name and email.
 router.post('/', (req, res) => {
   const { name, email } = req.body;
-  if (!name || !email) {
-    return res.status(400).json({ error: 'name and email are required' });
+  if (!isNonEmptyString(name) || !isNonEmptyString(email)) {
+    return res.status(400).json({ error: 'name and email are both required' });
   }
-  const user = store.createUser({ name, email });
+  const user = store.createUser({ name: name.trim(), email: email.trim() });
   return res.status(201).json(user);
 });
 
@@ -33,7 +37,13 @@ router.put('/:id', (req, res) => {
   if (name === undefined && email === undefined) {
     return res.status(400).json({ error: 'name or email is required' });
   }
-  const user = store.updateUser(Number(req.params.id), { name, email });
+  if ((name !== undefined && !isNonEmptyString(name)) || (email !== undefined && !isNonEmptyString(email))) {
+    return res.status(400).json({ error: 'name and email must be non-empty strings' });
+  }
+  const user = store.updateUser(Number(req.params.id), {
+    name: name === undefined ? undefined : name.trim(),
+    email: email === undefined ? undefined : email.trim(),
+  });
   if (!user) {
     return res.status(404).json({ error: 'User not found' });
   }
