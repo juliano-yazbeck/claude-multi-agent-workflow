@@ -1,0 +1,16 @@
+{
+  "name": "quality-crew",
+  "version": "0.1.0",
+  "description": "A code-quality crew for Express APIs: parallel review and convention check, then tests for whatever they flag, with lint enforced on every edit.",
+  "author": {
+    "name": "Juliano Yazbeck"
+  },
+  "keywords": [
+    "code-review",
+    "testing",
+    "lint",
+    "express",
+    "subagents"
+  ],
+  "license": "MIT"
+}
