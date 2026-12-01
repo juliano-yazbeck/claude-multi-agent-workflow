@@ -6,12 +6,28 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const CONFIGS = ['eslint.config.js', 'eslint.config.mjs', 'eslint.config.cjs', '.eslintrc.json', '.eslintrc.js'];
+// Every config location ESLint supports: flat config (v9+) and the legacy
+// eslintrc formats, plus an "eslintConfig" field in package.json.
+const CONFIGS = [
+  'eslint.config.js', 'eslint.config.mjs', 'eslint.config.cjs',
+  'eslint.config.ts', 'eslint.config.mts', 'eslint.config.cts',
+  '.eslintrc.js', '.eslintrc.cjs', '.eslintrc.yaml', '.eslintrc.yml', '.eslintrc.json', '.eslintrc',
+];
+
+function hasPackageJsonConfig(dir) {
+  const pkg = path.join(dir, 'package.json');
+  if (!fs.existsSync(pkg)) return false;
+  try {
+    return Boolean(JSON.parse(fs.readFileSync(pkg, 'utf8')).eslintConfig);
+  } catch {
+    return false;
+  }
+}
 
 function findProjectDir(file) {
   let dir = path.dirname(file);
   while (true) {
-    if (CONFIGS.some((c) => fs.existsSync(path.join(dir, c)))) return dir;
+    if (CONFIGS.some((c) => fs.existsSync(path.join(dir, c))) || hasPackageJsonConfig(dir)) return dir;
     const parent = path.dirname(dir);
     if (parent === dir) return null;
     dir = parent;
