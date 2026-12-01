@@ -1,0 +1,17 @@
+{
+  "name": "juliano-plugins",
+  "owner": {
+    "name": "Juliano Yazbeck"
+  },
+  "metadata": {
+    "description": "Juliano's Claude Code plugins, built during the Claude Code course."
+  },
+  "plugins": [
+    {
+      "name": "quality-crew",
+      "source": "./",
+      "description": "Reviews your changes in parallel, then writes the missing tests and runs the checks.",
+      "version": "0.1.0"
+    }
+  ]
+}
